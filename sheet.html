@@ -133,7 +133,7 @@
           </div>
         </div>
       </div>
-      <div class="sidebar-collapse-hide mt-auto shrink-0 border-t border-slate-200 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div class="sidebar-collapse-hide mt-auto shrink-0 border-t border-slate-200 bg-white px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:px-4">
         <button type="button" id="btnLogout" class="flex min-h-[48px] w-full items-center justify-center rounded-md bg-red-600 px-3 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-red-700 focus-visible:outline focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2">
           Log out
         </button>
@@ -491,9 +491,21 @@
       if (raw) {
         el.textContent = raw;
         el.classList.remove('text-slate-400', 'italic');
+        if (el.id === 'sbCourse' || el.id === 'sbEmail') {
+          el.classList.add('font-semibold', 'text-slate-900');
+          el.classList.remove('text-slate-600', 'text-slate-800');
+        }
       } else {
         el.textContent = '—';
         el.classList.add('text-slate-400', 'italic');
+        if (el.id === 'sbCourse') {
+          el.classList.remove('font-semibold', 'text-slate-900');
+          el.classList.add('text-slate-600');
+        }
+        if (el.id === 'sbEmail') {
+          el.classList.remove('font-semibold', 'text-slate-900');
+          el.classList.add('text-slate-800');
+        }
       }
     }
 
