@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Job Hunter — Sign in</title>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="manifest" href="manifest.json">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['"Bebas Neue"', 'Impact', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .job-hunter-mark {
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+    .powered-by-github {
+      overflow: visible;
+    }
+    .powered-by-github__mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+    }
+    .powered-by-github__icon {
+      display: block;
+    }
+    .powered-by-github:hover .powered-by-github__icon {
+      animation: powered-by-github-hop 0.6s cubic-bezier(0.33, 1.4, 0.68, 1) both;
+    }
+    @keyframes powered-by-github-hop {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      30% { transform: translate(10px, -18px) rotate(-14deg); }
+      55% { transform: translate(-6px, -12px) rotate(10deg); }
+      80% { transform: translate(3px, 3px) rotate(-4deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .powered-by-github:hover .powered-by-github__icon {
+        animation: none;
+      }
+    }
+    html {
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="min-h-screen min-h-[100dvh] overflow-x-hidden touch-manipulation bg-slate-50 font-sans text-slate-900 antialiased">
+  <div class="flex min-h-screen min-h-[100dvh] w-full max-w-[100vw] items-center justify-center pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] pb-[max(6rem,calc(4rem+env(safe-area-inset-bottom,0px)))] pt-[max(1rem,env(safe-area-inset-top,0px))] sm:px-6 sm:pb-6 sm:pt-6">
+    <div class="w-full max-w-[min(100%,28rem)] space-y-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:max-w-[400px] sm:space-y-8 sm:p-6 md:p-8">
+      <div class="flex flex-col items-center space-y-4 text-center sm:space-y-5">
+        <div class="job-hunter-mark flex h-9 w-full max-w-[17rem] items-center justify-center rounded-md border-2 border-red-600 bg-white px-3 sm:max-w-xs sm:px-4">
+          <span class="font-display truncate text-xl leading-none tracking-[0.18em] text-red-600 sm:text-2xl">JOB HUNTER</span>
+        </div>
+        <h1 class="font-display text-3xl font-normal tracking-[0.28em] text-slate-900 sm:text-4xl sm:tracking-[0.32em]">SIGN IN</h1>
+        <p class="max-w-xs text-sm leading-relaxed text-slate-500">Your applications and profile stay on this device.</p>
+      </div>
+
+      <div class="space-y-3">
+        <button type="button" id="btnSignIn"
+          class="flex w-full min-h-[52px] items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-white shadow transition hover:bg-slate-800 focus-visible:outline focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-90 md:min-h-[48px] md:rounded-lg md:py-2.5 md:text-sm md:tracking-normal">
+          <span id="signInBtnContent" class="inline-flex items-center justify-center gap-2">
+            Sign in
+          </span>
+        </button>
+        <p class="text-center text-xs leading-relaxed text-slate-500">Local-only. Set your name, course, and email after you sign in.</p>
+      </div>
+    </div>
+  </div>
+
+  <a href="https://github.com/DwightBuma-at" target="_blank" rel="noopener noreferrer"
+    class="powered-by-github fixed z-30 flex max-w-[min(calc(100vw-1rem),20rem)] items-center gap-2 overflow-visible rounded-full border border-slate-200 bg-white/95 px-2.5 py-2 text-[11px] font-medium text-slate-600 shadow-md backdrop-blur-sm transition hover:border-slate-300 hover:bg-white hover:text-slate-900 md:bottom-4 md:right-4 md:max-w-[calc(100vw-2rem)] md:px-3 md:text-xs"
+    style="bottom: max(0.75rem, env(safe-area-inset-bottom, 0px)); right: max(0.75rem, env(safe-area-inset-right, 0px));"
+    title="DwightBuma-at on GitHub">
+    <span class="powered-by-github__mark shrink-0" aria-hidden="true">
+      <svg class="powered-by-github__icon h-5 w-5 text-slate-800" viewBox="0 0 98 96" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M48.854 0C21.839 0 0 22 0 49.217c0 21.756 13.993 40.172 33.405 46.69 2.427.49 3.316-1.059 3.316-2.362 0-1.141-.08-5.052-.08-9.127-13.59 2.934-16.42-5.867-16.42-5.867-2.184-5.704-5.42-7.17-5.42-7.17-4.448-3.015.324-3.015.324-3.015 4.934.326 7.523 5.052 7.523 5.052 4.367 7.496 11.404 5.378 14.235 4.074.404-3.178 1.699-5.378 3.074-6.6-10.839-1.195-22.23-5.378-22.23-24.283 0-5.378 1.94-9.778 5.014-13.2-.485-1.222-2.184-6.275.486-13.038 0 0 4.125-1.304 13.426 5.052a46.97 46.97 0 0 1 12.214-1.63c4.125 0 8.33.571 12.213 1.63 9.302-6.356 13.427-5.052 13.427-5.052 2.67 6.763.97 11.816.485 13.038 3.155 3.422 5.015 7.822 5.015 13.2 0 18.905-11.404 23.06-22.324 24.283 1.78 1.548 3.316 4.481 3.316 9.126 0 6.6-.08 11.897-.08 13.526 0 1.304.89 2.853 3.316 2.364 19.412-6.52 33.405-24.935 33.405-46.691C97.707 22 75.788 0 48.854 0z"/></svg>
+    </span>
+    <span class="leading-tight">Powered by <span class="font-semibold text-slate-800">DwightBuma-at</span></span>
+  </a>
+
+  <script>
+    const STORAGE_V2 = 'jobHunter_accounts_v2';
+    const SESSION_KEY = 'jobHunter_session';
+    const LEGACY_V1 = 'jobHunter_v1';
+    const OWNER_EMAIL = 'dwightbumaat17@gmail.com';
+    const LEGACY_OWNER_EMAIL = 'dwight@jobhunter.local';
+
+    function accountKey(email) {
+      return String(email || '').trim().toLowerCase();
+    }
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_V2);
+        if (!raw) return { accounts: {} };
+        const o = JSON.parse(raw);
+        return o && typeof o.accounts === 'object' ? o : { accounts: {} };
+      } catch {
+        return { accounts: {} };
+      }
+    }
+
+    function saveStore(store) {
+      localStorage.setItem(STORAGE_V2, JSON.stringify(store));
+    }
+
+    function migrateV1Once() {
+      const v1raw = localStorage.getItem(LEGACY_V1);
+      if (!v1raw) return;
+      try {
+        const old = JSON.parse(v1raw);
+        const em = old.profile && old.profile.emails && old.profile.emails[0];
+        if (!em) return;
+        const k = accountKey(em);
+        const store = loadStore();
+        if (!store.accounts[k]) {
+          store.accounts[k] = { profile: old.profile, jobs: Array.isArray(old.jobs) ? old.jobs : [] };
+          saveStore(store);
+        }
+      } catch { /* ignore */ }
+    }
+
+    function getSessionEmail() {
+      try {
+        const o = JSON.parse(localStorage.getItem(SESSION_KEY) || '{}');
+        return accountKey(o.loginEmail || '');
+      } catch {
+        return '';
+      }
+    }
+
+    function setSessionEmail(email) {
+      const key = accountKey(email);
+      if (!key) return;
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ loginEmail: key }));
+    }
+
+    function migrateOwnerAccountKey() {
+      const oldK = accountKey(LEGACY_OWNER_EMAIL);
+      const newK = accountKey(OWNER_EMAIL);
+      if (oldK === newK) return;
+      const store = loadStore();
+      if (store.accounts[newK] || !store.accounts[oldK]) return;
+      store.accounts[newK] = store.accounts[oldK];
+      delete store.accounts[oldK];
+      const acc = store.accounts[newK];
+      if (acc.profile) {
+        const raw = acc.profile.emails;
+        const list = Array.isArray(raw) ? raw.map((x) => String(x).trim()).filter(Boolean) : [];
+        const mapped = list.map((x) => (accountKey(x) === oldK ? OWNER_EMAIL : x));
+        acc.profile.emails = [...new Set(mapped.length ? mapped : [OWNER_EMAIL])];
+        if (typeof acc.profile.applicationEmail !== 'string') {
+          acc.profile.applicationEmail = (acc.profile.emails[0] || '').trim();
+        }
+      }
+      if (Array.isArray(acc.jobs)) {
+        for (const j of acc.jobs) {
+          if (accountKey(j.applicationEmail) === oldK) j.applicationEmail = '';
+        }
+      }
+      saveStore(store);
+      try {
+        const o = JSON.parse(localStorage.getItem(SESSION_KEY) || '{}');
+        if (accountKey(o.loginEmail) === oldK) {
+          localStorage.setItem(SESSION_KEY, JSON.stringify({ loginEmail: newK }));
+        }
+      } catch { /* ignore */ }
+    }
+
+    function ensureDwightAccountAndSession() {
+      migrateV1Once();
+      migrateOwnerAccountKey();
+      const k = accountKey(OWNER_EMAIL);
+      const store = loadStore();
+      let dirty = false;
+      if (!store.accounts[k]) {
+        store.accounts[k] = {
+          profile: {
+            fullName: '',
+            course: '',
+            applicationEmail: '',
+            emails: [],
+          },
+          jobs: [],
+        };
+        dirty = true;
+      } else {
+        const acc = store.accounts[k];
+        if (!acc.profile) {
+          acc.profile = {};
+          dirty = true;
+        }
+        if (typeof acc.profile.fullName !== 'string') {
+          acc.profile.fullName = '';
+          dirty = true;
+        }
+        if (typeof acc.profile.course !== 'string') {
+          acc.profile.course = '';
+          dirty = true;
+        }
+        if (typeof acc.profile.applicationEmail !== 'string') {
+          const legacy = Array.isArray(acc.profile.emails) && acc.profile.emails[0]
+            ? String(acc.profile.emails[0]).trim()
+            : '';
+          acc.profile.applicationEmail = legacy;
+          dirty = true;
+        }
+        if (!Array.isArray(acc.profile.emails)) {
+          acc.profile.emails = acc.profile.applicationEmail ? [acc.profile.applicationEmail] : [];
+          dirty = true;
+        } else {
+          const want = acc.profile.applicationEmail ? [acc.profile.applicationEmail] : [];
+          const have = acc.profile.emails.map((x) => String(x).trim()).filter(Boolean);
+          if (have.join('\0') !== want.join('\0')) {
+            acc.profile.emails = want.length ? [...want] : [];
+            dirty = true;
+          }
+        }
+        if (!Array.isArray(acc.jobs)) {
+          acc.jobs = [];
+          dirty = true;
+        }
+      }
+      setSessionEmail(OWNER_EMAIL);
+      if (dirty) saveStore(store);
+    }
+
+    function hasActiveDwightSession() {
+      const k = accountKey(OWNER_EMAIL);
+      if (getSessionEmail() !== k) return false;
+      const acc = loadStore().accounts[k];
+      return !!(acc && acc.profile);
+    }
+
+    migrateV1Once();
+    migrateOwnerAccountKey();
+    if (hasActiveDwightSession()) {
+      window.location.replace('sheet.html');
+    }
+
+    const SIGNIN_SPINNER =
+      '<svg class="h-5 w-5 shrink-0 animate-spin text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>';
+
+    function setSignInProcessing(on) {
+      const btn = document.getElementById('btnSignIn');
+      const wrap = document.getElementById('signInBtnContent');
+      if (!btn || !wrap) return;
+      btn.disabled = on;
+      btn.setAttribute('aria-busy', on ? 'true' : 'false');
+      if (on) {
+        wrap.innerHTML = `${SIGNIN_SPINNER}<span>Signing in…</span>`;
+      } else {
+        wrap.textContent = 'Sign in';
+      }
+    }
+
+    let signInBusy = false;
+    document.getElementById('btnSignIn').addEventListener('click', async () => {
+      if (signInBusy) return;
+      signInBusy = true;
+      setSignInProcessing(true);
+      const t0 = performance.now();
+      ensureDwightAccountAndSession();
+      const minMs = 480;
+      const elapsed = performance.now() - t0;
+      if (elapsed < minMs) await new Promise((r) => setTimeout(r, minMs - elapsed));
+      window.location.assign('sheet.html');
+    });
+  </script>
+  <script>
+    // Service worker registration (safe, non-blocking). Tries relative path then root.
+    (function registerSW(){
+      if (!('serviceWorker' in navigator)) return;
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {
+          try { return navigator.serviceWorker.register('/service-worker.js'); } catch (e) { /* ignore */ }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

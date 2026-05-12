@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Job Hunter</title>
+  <meta name="theme-color" content="#0d9488" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <link rel="manifest" href="manifest.json">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['"Bebas Neue"', 'Impact', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    select.status-sel {
+      border-radius: 9999px;
+      border: 1px solid transparent;
+      max-width: 100%;
+    }
+    select.status-sel[data-status="Applied"] { background: #e8e0f4; color: #4c1d95; border-color: rgba(76, 29, 149, 0.12); }
+    select.status-sel[data-status="Interviewing"] { background: #fef3c7; color: #111827; border-color: rgba(17, 24, 39, 0.08); }
+    select.status-sel[data-status="Job offer"] { background: #d1fae5; color: #065f46; border-color: rgba(6, 95, 70, 0.12); }
+    select.status-sel[data-status="Rejected"] { background: #fee2e2; color: #991b1b; border-color: rgba(153, 27, 27, 0.15); }
+    select.status-sel[data-status="Ghosted"] { background: #171717; color: #fafafa; border-color: #404040; }
+    #sidebar.collapsed .sidebar-text { display: none; }
+    #sidebar.collapsed .sidebar-collapse-hide { display: none; }
+    #sidebar.collapsed .sidebar-brand { justify-content: center; }
+    #sidebar.collapsed { width: 4.5rem; }
+    @media (max-width: 767px) {
+      #sidebar.collapsed { width: 16rem; transform: translateX(-100%); }
+    }
+    .job-hunter-mark {
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+    .powered-by-github {
+      overflow: visible;
+    }
+    .powered-by-github__mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+    }
+    .powered-by-github__icon {
+      display: block;
+    }
+    .powered-by-github:hover .powered-by-github__icon {
+      animation: powered-by-github-hop 0.6s cubic-bezier(0.33, 1.4, 0.68, 1) both;
+    }
+    @keyframes powered-by-github-hop {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      30% { transform: translate(10px, -18px) rotate(-14deg); }
+      55% { transform: translate(-6px, -12px) rotate(10deg); }
+      80% { transform: translate(3px, 3px) rotate(-4deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .powered-by-github:hover .powered-by-github__icon {
+        animation: none;
+      }
+    }
+    html {
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body class="min-h-screen min-h-[100dvh] overflow-x-hidden touch-manipulation bg-gradient-to-br from-brand-50/90 via-white to-slate-50 font-sans text-slate-900 antialiased">
+  <div id="layoutRoot" class="flex min-h-screen min-h-[100dvh] w-full max-w-[100vw] overflow-x-hidden">
+    <div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-slate-900/30 backdrop-blur-[1px] md:hidden" aria-hidden="true"></div>
+
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 flex min-h-screen min-h-[100dvh] w-[min(20rem,calc(100vw-1rem))] max-w-[calc(100vw-0.5rem)] flex-col border-r border-slate-200 bg-white pt-[env(safe-area-inset-top,0px)] text-slate-900 shadow-sm transition-all duration-200 ease-out md:static md:min-h-0 md:w-64 md:max-w-none md:translate-x-0 md:pt-0 md:shadow-none -translate-x-full">
+      <div class="sidebar-brand flex min-h-[3.5rem] shrink-0 items-center gap-2 border-b border-slate-200 px-3 py-2 md:h-14 md:py-0">
+        <div class="sidebar-text flex min-h-0 flex-1 items-center">
+          <div class="job-hunter-mark flex h-9 w-full items-center justify-center rounded-md border-2 border-red-600 bg-white px-2">
+            <span class="font-display truncate text-lg leading-none tracking-[0.18em] text-red-600 sm:text-xl">JOB HUNTER</span>
+          </div>
+        </div>
+        <button type="button" id="btnSidebarToggle" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50 hover:text-slate-900 md:h-9 md:w-9" aria-label="Toggle sidebar">
+          <span class="flex flex-col gap-1">
+            <span class="block h-0.5 w-4 rounded-full bg-slate-600"></span>
+            <span class="block h-0.5 w-4 rounded-full bg-slate-600"></span>
+            <span class="block h-0.5 w-4 rounded-full bg-slate-600"></span>
+          </span>
+        </button>
+      </div>
+      <div class="sidebar-text flex min-h-0 flex-1 flex-col overflow-y-auto p-3 sm:p-4">
+        <p class="text-xs font-medium text-slate-500">Account</p>
+        <div class="mt-3 space-y-4 rounded-lg border border-slate-200 bg-slate-50/80 p-3 shadow-sm">
+          <div class="space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Name</p>
+              <button type="button" data-edit-profile="fullName" class="min-h-[36px] shrink-0 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50">Edit</button>
+            </div>
+            <p id="sbName" class="min-h-[1.25rem] break-words text-sm font-semibold leading-snug text-slate-900"></p>
+          </div>
+          <div class="space-y-1.5 border-t border-slate-200/80 pt-4">
+            <div class="flex items-start justify-between gap-2">
+              <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Course</p>
+              <button type="button" data-edit-profile="course" class="min-h-[36px] shrink-0 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50">Edit</button>
+            </div>
+            <p id="sbCourse" class="min-h-[1.25rem] break-words text-sm leading-relaxed text-slate-600"></p>
+          </div>
+          <div class="space-y-1.5 border-t border-slate-200/80 pt-4">
+            <div class="flex items-start justify-between gap-2">
+              <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Email</p>
+              <button type="button" data-edit-profile="applicationEmail" class="min-h-[36px] shrink-0 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50">Edit</button>
+            </div>
+            <p id="sbEmail" class="min-h-[1.25rem] break-all text-sm leading-snug text-slate-800"></p>
+          </div>
+        </div>
+      </div>
+      <div class="sidebar-collapse-hide mt-auto shrink-0 border-t border-slate-200 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <button type="button" id="btnLogout" class="flex min-h-[48px] w-full items-center justify-center rounded-md bg-red-600 px-3 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-red-700 focus-visible:outline focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2">
+          Log out
+        </button>
+      </div>
+    </aside>
+
+    <div id="app" class="flex min-h-0 min-w-0 flex-1 flex-col"></div>
+  </div>
+
+  <a href="https://github.com/DwightBuma-at" target="_blank" rel="noopener noreferrer"
+    class="powered-by-github fixed z-30 flex max-w-[min(calc(100vw-1rem),20rem)] items-center gap-2 overflow-visible rounded-full border border-slate-200 bg-white/95 px-2.5 py-2 text-[11px] font-medium text-slate-600 shadow-md backdrop-blur-sm transition hover:border-slate-300 hover:bg-white hover:text-slate-900 md:bottom-4 md:right-4 md:max-w-[calc(100vw-2rem)] md:px-3 md:text-xs"
+    style="bottom: max(0.75rem, env(safe-area-inset-bottom, 0px)); right: max(0.75rem, env(safe-area-inset-right, 0px));"
+    title="DwightBuma-at on GitHub">
+    <span class="powered-by-github__mark shrink-0" aria-hidden="true">
+      <svg class="powered-by-github__icon h-5 w-5 text-slate-800" viewBox="0 0 98 96" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M48.854 0C21.839 0 0 22 0 49.217c0 21.756 13.993 40.172 33.405 46.69 2.427.49 3.316-1.059 3.316-2.362 0-1.141-.08-5.052-.08-9.127-13.59 2.934-16.42-5.867-16.42-5.867-2.184-5.704-5.42-7.17-5.42-7.17-4.448-3.015.324-3.015.324-3.015 4.934.326 7.523 5.052 7.523 5.052 4.367 7.496 11.404 5.378 14.235 4.074.404-3.178 1.699-5.378 3.074-6.6-10.839-1.195-22.23-5.378-22.23-24.283 0-5.378 1.94-9.778 5.014-13.2-.485-1.222-2.184-6.275.486-13.038 0 0 4.125-1.304 13.426 5.052a46.97 46.97 0 0 1 12.214-1.63c4.125 0 8.33.571 12.213 1.63 9.302-6.356 13.427-5.052 13.427-5.052 2.67 6.763.97 11.816.485 13.038 3.155 3.422 5.015 7.822 5.015 13.2 0 18.905-11.404 23.06-22.324 24.283 1.78 1.548 3.316 4.481 3.316 9.126 0 6.6-.08 11.897-.08 13.526 0 1.304.89 2.853 3.316 2.364 19.412-6.52 33.405-24.935 33.405-46.691C97.707 22 75.788 0 48.854 0z"/></svg>
+    </span>
+    <span class="leading-tight">Powered by <span class="font-semibold text-slate-800">DwightBuma-at</span></span>
+  </a>
+
+  <div id="backdrop" class="fixed inset-0 z-[55] hidden bg-slate-900/40 opacity-0 backdrop-blur-[2px] transition-opacity duration-200"></div>
+  <div id="modal" style="display: none" class="pointer-events-auto fixed inset-0 z-[56] flex items-end justify-center p-0 md:items-center md:p-4">
+    <div id="modalPanel" class="pointer-events-auto relative z-10 w-full max-w-[100vw] max-h-[min(92dvh,calc(100dvh-0.5rem-env(safe-area-inset-bottom,0px)))] translate-y-full overflow-hidden rounded-t-2xl border border-slate-200 bg-white opacity-0 shadow-2xl transition-all duration-200 md:max-h-[min(92vh,100dvh)] md:max-w-lg md:translate-y-3 md:rounded-xl md:shadow-xl">
+      <div id="modalBody" class="pointer-events-auto relative z-10 max-h-[inherit] overflow-y-auto overscroll-y-contain p-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))] md:p-6 md:pb-6"></div>
+    </div>
+  </div>
+
+  <div id="logoutBackdrop" class="fixed inset-0 z-[60] hidden bg-slate-900/40 opacity-0 transition-opacity duration-200"></div>
+  <div id="logoutModal" class="pointer-events-none fixed inset-0 z-[61] flex items-end justify-center p-0 md:items-center md:p-4">
+    <div id="logoutPanel" class="pointer-events-auto w-full max-w-none translate-y-full rounded-t-2xl border border-slate-200 bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] opacity-0 shadow-xl transition-all duration-200 md:max-w-sm md:translate-y-0 md:scale-95 md:rounded-xl md:p-6">
+      <p class="text-lg font-semibold text-slate-900">Log out?</p>
+      <p class="mt-2 text-sm leading-relaxed text-slate-600">You will return to the sign-in screen. Your applications stay saved on this device.</p>
+      <div class="mt-6 flex flex-col gap-2 md:flex-row">
+        <button type="button" id="btnLogoutCancel" class="min-h-[48px] flex-1 rounded-xl border border-slate-200 bg-white py-3 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 md:rounded-md md:py-2.5">Cancel</button>
+        <button type="button" id="btnLogoutConfirm" class="min-h-[48px] flex-1 rounded-xl bg-red-600 py-3 text-sm font-medium text-white shadow-sm hover:bg-red-700 md:rounded-md md:py-2.5">Log out</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="profileEditBackdrop" class="fixed inset-0 z-[62] hidden bg-slate-900/40 opacity-0 transition-opacity duration-200"></div>
+  <div id="profileEditModal" class="pointer-events-none fixed inset-0 z-[63] flex items-end justify-center p-0 md:items-center md:p-4">
+    <div id="profileEditPanel" class="pointer-events-auto w-full max-w-none translate-y-full rounded-t-2xl border border-slate-200 bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] opacity-0 shadow-xl transition-all duration-200 md:max-w-md md:translate-y-0 md:scale-95 md:rounded-xl md:p-6">
+      <p id="profileEditTitle" class="text-lg font-semibold text-slate-900"></p>
+      <p id="profileEditHint" class="mt-1 hidden text-sm text-slate-500"></p>
+      <label class="mt-4 block">
+        <span id="profileEditLabel" class="mb-1.5 block text-xs font-medium text-slate-500"></span>
+        <input id="profileEditInput" type="text" autocomplete="off" class="min-h-[48px] w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-900/10" />
+      </label>
+      <p id="profileEditError" class="mt-2 hidden text-sm font-medium text-red-600"></p>
+      <div class="mt-6 flex flex-col gap-2 md:flex-row">
+        <button type="button" id="profileEditCancel" class="min-h-[48px] flex-1 rounded-xl border border-slate-200 bg-white py-3 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 md:rounded-md md:py-2.5">Cancel</button>
+        <button type="button" id="profileEditSave" class="min-h-[48px] flex-1 rounded-xl bg-slate-900 py-3 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 md:rounded-md md:py-2.5">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="saveConfirmBackdrop" class="fixed inset-0 z-[64] hidden bg-slate-900/40 opacity-0 transition-opacity duration-200"></div>
+  <div id="saveConfirmModal" class="pointer-events-none fixed inset-0 z-[65] flex items-end justify-center p-0 md:items-center md:p-4">
+    <div id="saveConfirmPanel" class="pointer-events-auto w-full max-w-none translate-y-full rounded-t-2xl border border-slate-200 bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] opacity-0 shadow-xl transition-all duration-200 md:max-w-md md:translate-y-0 md:scale-95 md:rounded-xl md:p-6">
+      <p id="saveConfirmTitle" class="text-lg font-semibold text-slate-900">Save to this device?</p>
+      <p id="saveConfirmBody" class="mt-2 text-sm leading-relaxed text-slate-600"></p>
+      <div class="mt-6 flex flex-col gap-2 md:flex-row">
+        <button type="button" id="saveConfirmCancel" class="min-h-[48px] flex-1 rounded-xl border border-slate-200 bg-white py-3 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 md:rounded-md md:py-2.5">Cancel</button>
+        <button type="button" id="saveConfirmOk" class="min-h-[48px] flex-1 rounded-xl bg-slate-900 py-3 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 md:rounded-md md:py-2.5">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_V2 = 'jobHunter_accounts_v2';
+    const SESSION_KEY = 'jobHunter_session';
+    const LEGACY_V1 = 'jobHunter_v1';
+    const SIDEBAR_KEY = 'jobHunter_sidebar_collapsed';
+    const OWNER_EMAIL = 'dwightbumaat17@gmail.com';
+    const LEGACY_OWNER_EMAIL = 'dwight@jobhunter.local';
+
+    const STATUSES = ['Applied', 'Interviewing', 'Job offer', 'Rejected', 'Ghosted'];
+    const LEGACY_STATUS_MAP = {
+      'Followed-up': 'Interviewing',
+      'Interview scheduled': 'Interviewing',
+      Interviewed: 'Interviewing',
+      'Offer Received': 'Job offer',
+      'Offer Accepted': 'Job offer',
+      REJECTED: 'Rejected',
+      Rejected: 'Rejected',
+    };
+    const JOB_TYPES = ['On-Site', 'Remote'];
+    const JOB_SAVE_SPINNER =
+      '<svg class="h-5 w-5 shrink-0 animate-spin text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>';
+
+    function accountKey(email) {
+      return String(email || '').trim().toLowerCase();
+    }
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_V2);
+        if (!raw) return { accounts: {} };
+        const o = JSON.parse(raw);
+        return o && typeof o.accounts === 'object' ? o : { accounts: {} };
+      } catch {
+        return { accounts: {} };
+      }
+    }
+
+    function saveStore(store) {
+      localStorage.setItem(STORAGE_V2, JSON.stringify(store));
+    }
+
+    function migrateV1Once() {
+      const v1raw = localStorage.getItem(LEGACY_V1);
+      if (!v1raw) return;
+      try {
+        const old = JSON.parse(v1raw);
+        const em = old.profile && old.profile.emails && old.profile.emails[0];
+        if (!em) return;
+        const k = accountKey(em);
+        const store = loadStore();
+        if (!store.accounts[k]) {
+          store.accounts[k] = { profile: old.profile, jobs: Array.isArray(old.jobs) ? old.jobs : [] };
+          saveStore(store);
+        }
+      } catch { /* ignore */ }
+    }
+
+    function migrateOwnerAccountKey() {
+      const oldK = accountKey(LEGACY_OWNER_EMAIL);
+      const newK = accountKey(OWNER_EMAIL);
+      if (oldK === newK) return;
+      const store = loadStore();
+      if (store.accounts[newK] || !store.accounts[oldK]) return;
+      store.accounts[newK] = store.accounts[oldK];
+      delete store.accounts[oldK];
+      const acc = store.accounts[newK];
+      if (acc.profile) {
+        const raw = acc.profile.emails;
+        const list = Array.isArray(raw) ? raw.map((x) => String(x).trim()).filter(Boolean) : [];
+        const mapped = list.map((x) => (accountKey(x) === oldK ? OWNER_EMAIL : x));
+        acc.profile.emails = [...new Set(mapped.length ? mapped : [OWNER_EMAIL])];
+        if (typeof acc.profile.applicationEmail !== 'string') {
+          acc.profile.applicationEmail = (acc.profile.emails[0] || '').trim();
+        }
+      }
+      if (Array.isArray(acc.jobs)) {
+        for (const j of acc.jobs) {
+          if (accountKey(j.applicationEmail) === oldK) j.applicationEmail = '';
+        }
+      }
+      saveStore(store);
+      try {
+        const o = JSON.parse(localStorage.getItem(SESSION_KEY) || '{}');
+        if (accountKey(o.loginEmail) === oldK) {
+          localStorage.setItem(SESSION_KEY, JSON.stringify({ loginEmail: newK }));
+        }
+      } catch { /* ignore */ }
+    }
+
+    function getSessionEmail() {
+      try {
+        const o = JSON.parse(localStorage.getItem(SESSION_KEY) || '{}');
+        return accountKey(o.loginEmail || '');
+      } catch {
+        return '';
+      }
+    }
+
+    function clearSession() {
+      localStorage.removeItem(SESSION_KEY);
+    }
+
+    function normalizeStatus(st) {
+      const t = (st || '').trim();
+      if (STATUSES.includes(t)) return t;
+      if (LEGACY_STATUS_MAP[t]) return LEGACY_STATUS_MAP[t];
+      return 'Applied';
+    }
+
+    function migrateJobStatuses(jobs) {
+      let changed = false;
+      for (const j of jobs) {
+        const n = normalizeStatus(j.status);
+        if (n !== j.status) {
+          j.status = n;
+          changed = true;
+        }
+      }
+      return changed;
+    }
+
+    function normalizeProfileInPlace(profile) {
+      if (!profile || typeof profile !== 'object') return false;
+      let dirty = false;
+      if (typeof profile.fullName !== 'string') {
+        profile.fullName = '';
+        dirty = true;
+      }
+      if (typeof profile.course !== 'string') {
+        profile.course = '';
+        dirty = true;
+      }
+      if (typeof profile.applicationEmail !== 'string') {
+        const legacy = Array.isArray(profile.emails) && profile.emails[0]
+          ? String(profile.emails[0]).trim()
+          : '';
+        profile.applicationEmail = legacy;
+        dirty = true;
+      }
+      if (!Array.isArray(profile.emails)) {
+        profile.emails = profile.applicationEmail ? [profile.applicationEmail] : [];
+        dirty = true;
+      } else {
+        const want = profile.applicationEmail ? [profile.applicationEmail] : [];
+        const have = profile.emails.map((x) => String(x).trim()).filter(Boolean);
+        if (have.join('\0') !== want.join('\0')) {
+          profile.emails = want.length ? [...want] : [];
+          dirty = true;
+        }
+      }
+      return dirty;
+    }
+
+    function getState() {
+      migrateV1Once();
+      migrateOwnerAccountKey();
+      const e = getSessionEmail();
+      if (!e) return null;
+      const k = accountKey(e);
+      const store = loadStore();
+      const acc = store.accounts[k];
+      if (!acc || !acc.profile) return null;
+      if (!Array.isArray(acc.jobs)) acc.jobs = [];
+      if (normalizeProfileInPlace(acc.profile)) {
+        store.accounts[k] = { profile: acc.profile, jobs: acc.jobs };
+        saveStore(store);
+      }
+      return { profile: acc.profile, jobs: acc.jobs };
+    }
+
+    function saveState(data) {
+      const k = accountKey(getSessionEmail());
+      const store = loadStore();
+      store.accounts[k] = { profile: data.profile, jobs: data.jobs };
+      saveStore(store);
+    }
+
+    function uid() {
+      return 'j' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+    }
+
+    function formatDateLong(d) {
+      const dt = d instanceof Date ? d : new Date(d);
+      return dt.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    }
+
+    function parseISODate(s) {
+      const t = Date.parse(s);
+      return Number.isNaN(t) ? new Date() : new Date(t);
+    }
+
+    function escapeHtml(t) {
+      const d = document.createElement('div');
+      d.textContent = t;
+      return d.innerHTML;
+    }
+
+    function escapeAttr(t) {
+      return String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    }
+
+    function strField(v) {
+      if (v == null || v === '') return '';
+      if (typeof v === 'object') return '';
+      return String(v);
+    }
+
+    function salaryDigitsOnly(v) {
+      return String(v ?? '').replace(/\D/g, '');
+    }
+
+    function formatSalaryWithCommas(raw) {
+      const d = salaryDigitsOnly(raw);
+      if (d === '') return '';
+      const n = parseInt(d, 10);
+      if (Number.isNaN(n) || n < 0) return '';
+      const capped = Math.min(n, 999999999);
+      return capped.toLocaleString('en-US');
+    }
+
+    function normalizeSalaryForSave(v) {
+      return formatSalaryWithCommas(v);
+    }
+
+    function wireSalaryAmountInput(salInp) {
+      if (!salInp) return;
+      salInp.addEventListener('beforeinput', (e) => {
+        if (e.isComposing) return;
+        if (e.inputType === 'insertText' && e.data && /[^\d]/.test(e.data)) {
+          e.preventDefault();
+        }
+      });
+      salInp.addEventListener('paste', (e) => {
+        e.preventDefault();
+        const text = (e.clipboardData || window.clipboardData).getData('text') || '';
+        const ins = salaryDigitsOnly(text);
+        const el = salInp;
+        const start = el.selectionStart ?? 0;
+        const end = el.selectionEnd ?? 0;
+        el.value = el.value.slice(0, start) + ins + el.value.slice(end);
+        const pos = start + ins.length;
+        queueMicrotask(() => {
+          try {
+            el.setSelectionRange(pos, pos);
+          } catch (_) { /* ignore */ }
+        });
+      });
+      salInp.addEventListener('focus', () => {
+        const d = salaryDigitsOnly(salInp.value);
+        salInp.value = d;
+      });
+      salInp.addEventListener('blur', () => {
+        salInp.value = formatSalaryWithCommas(salInp.value);
+      });
+    }
+
+    function linkHref(raw) {
+      const link = (raw || '').trim();
+      if (!link) return null;
+      if (/^https?:\/\//i.test(link)) return link;
+      if (!/^[a-zA-Z][a-zA-Z\d+\-.]*:/.test(link)) return 'https://' + link.replace(/^\/+/, '');
+      return null;
+    }
+
+    function getProfileApplicationEmail(profile) {
+      const p = profile;
+      if (!p) return '';
+      return String(p.applicationEmail != null ? p.applicationEmail : '').trim();
+    }
+
+    function getJobEmail(job) {
+      const st = getState();
+      const fallback = st && st.profile ? getProfileApplicationEmail(st.profile) : '';
+      if (!job) return fallback;
+      const saved = (job.applicationEmail || job.email || '').trim();
+      return saved || fallback;
+    }
+
+    function isValidOptionalEmail(s) {
+      const t = String(s || '').trim();
+      if (t === '') return true;
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t);
+    }
+
+    function setSidebarValueEl(el, text) {
+      if (!el) return;
+      const raw = String(text ?? '').trim();
+      if (raw) {
+        el.textContent = raw;
+        el.classList.remove('text-slate-400', 'italic');
+      } else {
+        el.textContent = '—';
+        el.classList.add('text-slate-400', 'italic');
+      }
+    }
+
+    function sortedJobs(jobs) {
+      return [...jobs].sort((a, b) => new Date(b.applicationDate || 0) - new Date(a.applicationDate || 0));
+    }
+
+    const app = document.getElementById('app');
+
+    function isSidebarCollapsed() {
+      return localStorage.getItem(SIDEBAR_KEY) === '1';
+    }
+
+    function setSidebarCollapsed(collapsed) {
+      localStorage.setItem(SIDEBAR_KEY, collapsed ? '1' : '0');
+      applySidebarState();
+    }
+
+    function applySidebarState() {
+      const sb = document.getElementById('sidebar');
+      if (!sb) return;
+      if (window.matchMedia('(min-width: 768px)').matches) {
+        sb.classList.toggle('collapsed', isSidebarCollapsed());
+      } else {
+        sb.classList.remove('collapsed');
+      }
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full', 'md:translate-x-0');
+      document.getElementById('sidebarOverlay').classList.add('hidden');
+    }
+
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.remove('hidden');
+    }
+
+    function wireSidebar() {
+      const _btnSidebarToggle = document.getElementById('btnSidebarToggle');
+      if (_btnSidebarToggle) {
+        _btnSidebarToggle.addEventListener('click', () => {
+          if (window.matchMedia('(max-width: 767px)').matches) {
+            const sb = document.getElementById('sidebar');
+            if (sb && sb.classList.contains('-translate-x-full')) openMobileSidebar();
+            else closeMobileSidebar();
+          } else {
+            setSidebarCollapsed(!isSidebarCollapsed());
+          }
+        });
+      }
+      const _sidebarOverlay = document.getElementById('sidebarOverlay');
+      if (_sidebarOverlay) _sidebarOverlay.addEventListener('click', closeMobileSidebar);
+
+      const _btnLogout = document.getElementById('btnLogout');
+      if (_btnLogout) {
+        _btnLogout.addEventListener('click', () => {
+          const lb = document.getElementById('logoutBackdrop');
+          const lm = document.getElementById('logoutModal');
+          const lp = document.getElementById('logoutPanel');
+          if (lm) lm.classList.remove('pointer-events-none');
+          if (lb) lb.classList.remove('hidden');
+          requestAnimationFrame(() => {
+            if (lb) lb.classList.remove('opacity-0');
+            if (lp) lp.classList.remove('translate-y-full', 'opacity-0', 'md:scale-95');
+          });
+        });
+      }
+
+      function closeLogoutModal() {
+        const lb = document.getElementById('logoutBackdrop');
+        const lm = document.getElementById('logoutModal');
+        const lp = document.getElementById('logoutPanel');
+        lb.classList.add('opacity-0');
+        lp.classList.add('translate-y-full', 'opacity-0', 'md:scale-95');
+        setTimeout(() => {
+          lb.classList.add('hidden');
+          lm.classList.add('pointer-events-none');
+        }, 200);
+      }
+
+      const _logoutBackdrop = document.getElementById('logoutBackdrop');
+      if (_logoutBackdrop) _logoutBackdrop.addEventListener('click', closeLogoutModal);
+      const _btnLogoutCancel = document.getElementById('btnLogoutCancel');
+      if (_btnLogoutCancel) _btnLogoutCancel.addEventListener('click', closeLogoutModal);
+      const _btnLogoutConfirm = document.getElementById('btnLogoutConfirm');
+      if (_btnLogoutConfirm) _btnLogoutConfirm.addEventListener('click', () => {
+        clearSession();
+        window.location.href = 'index.html';
+      });
+    }
+
+    let profileEditField = null;
+    let pendingProfileUpdate = null;
+
+    function wireProfileModals() {
+      const peBackdrop = document.getElementById('profileEditBackdrop');
+      const peModal = document.getElementById('profileEditModal');
+      const pePanel = document.getElementById('profileEditPanel');
+      const peInput = document.getElementById('profileEditInput');
+      const peTitle = document.getElementById('profileEditTitle');
+      const peHint = document.getElementById('profileEditHint');
+      const peLabel = document.getElementById('profileEditLabel');
+      const peError = document.getElementById('profileEditError');
+
+      const scBackdrop = document.getElementById('saveConfirmBackdrop');
+      const scModal = document.getElementById('saveConfirmModal');
+      const scPanel = document.getElementById('saveConfirmPanel');
+      const scBody = document.getElementById('saveConfirmBody');
+
+      const FIELD_META = {
+        fullName: { title: 'Edit name', label: 'Your name' },
+        course: { title: 'Edit course', label: 'Course or program' },
+        applicationEmail: {
+          title: 'Edit email',
+          label: 'Application email',
+          hint: 'Used in the job form and lists. Stored only on this device.',
+        },
+      };
+
+      const FIELD_LABEL = {
+        fullName: 'Name',
+        course: 'Course',
+        applicationEmail: 'Application email',
+      };
+
+      function closeProfileEditModal() {
+        peBackdrop.classList.add('opacity-0');
+        pePanel.classList.add('translate-y-full', 'opacity-0', 'md:scale-95');
+        setTimeout(() => {
+          peBackdrop.classList.add('hidden');
+          peModal.classList.add('pointer-events-none');
+        }, 200);
+        profileEditField = null;
+      }
+
+      function openProfileEditModal(field) {
+        closeMobileSidebar();
+        const s = getState();
+        if (!s) return;
+        const meta = FIELD_META[field];
+        if (!meta) return;
+        profileEditField = field;
+        peError.classList.add('hidden');
+        peTitle.textContent = meta.title;
+        peLabel.textContent = meta.label;
+        if (meta.hint) {
+          peHint.textContent = meta.hint;
+          peHint.classList.remove('hidden');
+        } else {
+          peHint.classList.add('hidden');
+        }
+        peInput.type = field === 'applicationEmail' ? 'email' : 'text';
+        const cur = field === 'fullName' ? String(s.profile.fullName || '')
+          : field === 'course' ? String(s.profile.course || '')
+            : getProfileApplicationEmail(s.profile);
+        peInput.value = cur;
+        peModal.classList.remove('pointer-events-none');
+        peBackdrop.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          peBackdrop.classList.remove('opacity-0');
+          pePanel.classList.remove('translate-y-full', 'opacity-0', 'md:scale-95');
+          peInput.focus();
+        });
+      }
+
+      function closeSaveConfirmModal() {
+        scBackdrop.classList.add('opacity-0');
+        scPanel.classList.add('translate-y-full', 'opacity-0', 'md:scale-95');
+        setTimeout(() => {
+          scBackdrop.classList.add('hidden');
+          scModal.classList.add('pointer-events-none');
+        }, 200);
+        pendingProfileUpdate = null;
+      }
+
+      function openSaveConfirmModal() {
+        if (!pendingProfileUpdate) return;
+        const { field, value } = pendingProfileUpdate;
+        const label = FIELD_LABEL[field] || field;
+        const display = value === '' ? '(empty)' : value;
+        scBody.textContent = `${label} will be saved on this device as:\n\n${display}`;
+        scModal.classList.remove('pointer-events-none');
+        scBackdrop.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          scBackdrop.classList.remove('opacity-0');
+          scPanel.classList.remove('translate-y-full', 'opacity-0', 'md:scale-95');
+        });
+      }
+
+      if (peBackdrop) peBackdrop.addEventListener('click', closeProfileEditModal);
+      const _profileEditCancel = document.getElementById('profileEditCancel');
+      if (_profileEditCancel) _profileEditCancel.addEventListener('click', closeProfileEditModal);
+      const _profileEditSave = document.getElementById('profileEditSave');
+      if (_profileEditSave) _profileEditSave.addEventListener('click', () => {
+        if (!profileEditField) return;
+        const field = profileEditField;
+        const raw = String(peInput.value || '').trim();
+        if (field === 'applicationEmail' && !isValidOptionalEmail(raw)) {
+          peError.textContent = 'Enter a valid email address, or leave blank.';
+          peError.classList.remove('hidden');
+          return;
+        }
+        pendingProfileUpdate = { field, value: raw };
+        closeProfileEditModal();
+        openSaveConfirmModal();
+      });
+      if (peInput) {
+        peInput.addEventListener('keydown', (ev) => {
+          if (ev.key !== 'Enter') return;
+          ev.preventDefault();
+          if (_profileEditSave) _profileEditSave.click();
+        });
+      }
+
+      if (scBackdrop) scBackdrop.addEventListener('click', closeSaveConfirmModal);
+      const _saveConfirmCancel = document.getElementById('saveConfirmCancel');
+      if (_saveConfirmCancel) _saveConfirmCancel.addEventListener('click', closeSaveConfirmModal);
+      const _saveConfirmOk = document.getElementById('saveConfirmOk');
+      if (_saveConfirmOk) _saveConfirmOk.addEventListener('click', () => {
+        if (!pendingProfileUpdate) {
+          closeSaveConfirmModal();
+          return;
+        }
+        const s = getState();
+        if (!s) {
+          closeSaveConfirmModal();
+          return;
+        }
+        const { field, value } = pendingProfileUpdate;
+        if (field === 'fullName') s.profile.fullName = value;
+        else if (field === 'course') s.profile.course = value;
+        else if (field === 'applicationEmail') {
+          s.profile.applicationEmail = value;
+          s.profile.emails = value ? [value] : [];
+        }
+        saveState(s);
+        closeSaveConfirmModal();
+        render();
+      });
+
+      // Directly wire up existing sidebar Edit buttons so they always open the modal
+      for (const btn of document.querySelectorAll('[data-edit-profile]')) {
+        if (!btn) continue;
+        btn.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const field = btn.getAttribute('data-edit-profile');
+          if (field !== 'fullName' && field !== 'course' && field !== 'applicationEmail') return;
+          openProfileEditModal(field);
+        });
+      }
+
+      // Fallback delegated handler for dynamically-added elements
+      document.addEventListener('click', (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest('[data-edit-profile]') : null;
+        if (!btn) return;
+        const field = btn.getAttribute('data-edit-profile');
+        if (field !== 'fullName' && field !== 'course' && field !== 'applicationEmail') return;
+        openProfileEditModal(field);
+      });
+
+      // Capture-phase fallback so Name/Course edit always opens even if another handler blocks bubbling.
+      document.addEventListener('click', (e) => {
+        const target = e.target;
+        if (!target || !target.closest) return;
+
+        const btn = target.closest('[data-edit-profile]');
+        if (btn) {
+          const field = btn.getAttribute('data-edit-profile');
+          if (field === 'fullName' || field === 'course' || field === 'applicationEmail') {
+            openProfileEditModal(field);
+            return;
+          }
+        }
+
+        const valueEl = target.closest('#sbName, #sbCourse, #sbEmail');
+        if (!valueEl) return;
+        const map = { sbName: 'fullName', sbCourse: 'course', sbEmail: 'applicationEmail' };
+        const field = map[valueEl.id];
+        if (field) openProfileEditModal(field);
+      }, true);
+
+      // Make sidebar value elements clickable (Name / Course / Email)
+      for (const elId of ['sbName', 'sbCourse', 'sbEmail']) {
+        const el = document.getElementById(elId);
+        if (!el) continue;
+        el.style.cursor = 'pointer';
+        el.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          const map = { sbName: 'fullName', sbCourse: 'course', sbEmail: 'applicationEmail' };
+          openProfileEditModal(map[elId]);
+        });
+      }
+
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key !== 'Escape') return;
+        if (!scBackdrop.classList.contains('hidden')) {
+          closeSaveConfirmModal();
+          ev.preventDefault();
+          ev.stopPropagation();
+          return;
+        }
+        if (!peBackdrop.classList.contains('hidden')) {
+          closeProfileEditModal();
+          ev.preventDefault();
+          ev.stopPropagation();
+        }
+      }, true);
+    }
+
+    function render() {
+      const s = getState();
+      if (!s) {
+        window.location.href = 'index.html';
+        return;
+      }
+      if (migrateJobStatuses(s.jobs)) saveState(s);
+
+      const p = s.profile;
+      setSidebarValueEl(document.getElementById('sbName'), p.fullName);
+      setSidebarValueEl(document.getElementById('sbCourse'), p.course);
+      setSidebarValueEl(document.getElementById('sbEmail'), getProfileApplicationEmail(p));
+
+      const jobs = sortedJobs(s.jobs);
+
+      app.innerHTML = `
+        <header class="sticky top-0 z-30 flex items-center gap-3 border-b border-slate-200 bg-white/95 px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top,0px))] backdrop-blur md:hidden">
+          <button type="button" id="btnMobileMenu" class="inline-flex min-h-[48px] min-w-[48px] items-center justify-center rounded-xl text-slate-700 hover:bg-slate-100 active:bg-slate-100" aria-label="Open menu">
+            <span class="flex flex-col gap-1">
+              <span class="block h-0.5 w-5 rounded-full bg-slate-700"></span>
+              <span class="block h-0.5 w-5 rounded-full bg-slate-700"></span>
+              <span class="block h-0.5 w-5 rounded-full bg-slate-700"></span>
+            </span>
+          </button>
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-semibold text-slate-900">Applications</p>
+            <p class="truncate text-xs text-slate-500">${escapeHtml(String(p.fullName || '').trim() || 'Account')}</p>
+          </div>
+        </header>
+
+        <div class="flex min-w-0 flex-1 flex-col border-slate-200 bg-slate-50/50 md:border-l">
+          <div class="flex flex-col gap-3 border-b border-slate-200 bg-white px-3 py-3 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-4 md:px-6 md:py-4">
+            <div class="min-w-0">
+              <h1 class="text-lg font-semibold tracking-tight text-slate-900 md:text-xl">Applications</h1>
+              <p class="text-xs text-slate-500 sm:text-sm">Track roles you have applied for</p>
+            </div>
+            <button type="button" id="btnNewJob" class="min-h-[48px] w-full shrink-0 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 md:w-auto md:rounded-lg md:py-2.5">
+              Add application
+            </button>
+          </div>
+
+          <main class="flex min-h-0 min-w-0 flex-1 flex-col p-3 max-md:pb-[max(5.75rem,calc(4.5rem+env(safe-area-inset-bottom,0px)))] md:p-6">
+            ${jobs.length === 0 ? `
+              <div class="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-slate-200 bg-white px-4 py-16 text-center max-md:mb-2 sm:py-16">
+                <p class="text-sm text-slate-600">No applications yet.</p>
+                <p class="mt-1 text-sm text-slate-500">Use <span class="font-medium text-slate-700">Add application</span> to add one.</p>
+              </div>
+            ` : `
+              <div id="jobCards" class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:hidden">
+                ${jobs.map((job) => cardHtml(job)).join('')}
+              </div>
+              <div class="hidden min-h-0 min-w-0 flex-1 flex-col md:flex">
+                <div class="min-h-0 min-w-0 flex-1 overflow-x-auto overflow-y-auto overscroll-x-contain rounded-xl border border-slate-200 bg-white shadow-sm">
+                  <table class="w-full min-w-[960px] border-collapse text-left text-sm">
+                    <thead>
+                      <tr class="border-b border-slate-200 bg-slate-50">
+                        <th class="sticky top-0 z-10 whitespace-nowrap px-3 py-3 text-xs font-semibold text-slate-600">Application Date</th>
+                        <th class="sticky top-0 z-10 min-w-[160px] px-3 py-3 text-xs font-semibold text-slate-600">Email</th>
+                        <th class="sticky top-0 z-10 px-3 py-3 text-xs font-semibold text-slate-600">Company Name</th>
+                        <th class="sticky top-0 z-10 px-3 py-3 text-xs font-semibold text-slate-600">Job Title</th>
+                        <th class="sticky top-0 z-10 px-3 py-3 text-xs font-semibold text-slate-600">Location</th>
+                        <th class="sticky top-0 z-10 px-3 py-3 text-xs font-semibold text-slate-600">Salary</th>
+                        <th class="sticky top-0 z-10 min-w-[120px] px-3 py-3 text-xs font-semibold text-slate-600">Link</th>
+                        <th class="sticky top-0 z-10 min-w-[128px] px-3 py-3 text-xs font-semibold text-slate-600">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="jobRows" class="divide-y divide-slate-100">
+                      ${jobs.map((job) => rowHtml(job)).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            `}
+          </main>
+        </div>
+      `;
+
+      const _btnMobileMenu = document.getElementById('btnMobileMenu');
+      if (_btnMobileMenu) _btnMobileMenu.addEventListener('click', () => openMobileSidebar());
+
+      applySidebarState();
+    }
+
+    function rowHtml(job) {
+      const link = (job.sourceLink || '').trim();
+      const href = linkHref(link);
+      const shortLink = link.length > 26 ? link.slice(0, 24) + '...' : link;
+      const em = getJobEmail(job);
+      const st = normalizeStatus(job.status);
+      return `
+        <tr data-job-id="${job.id}" class="cursor-pointer bg-white hover:bg-slate-50">
+          <td class="whitespace-nowrap px-3 py-2.5 text-xs text-slate-600">${escapeHtml(formatDateLong(parseISODate(job.applicationDate)))}</td>
+          <td class="max-w-[200px] truncate px-3 py-2.5 text-xs text-slate-800">${escapeHtml(em || '-')}</td>
+          <td class="max-w-[140px] truncate px-3 py-2.5 font-medium text-slate-900">${escapeHtml(job.companyName || '')}</td>
+          <td class="max-w-[160px] truncate px-3 py-2.5 text-slate-700">${escapeHtml(job.jobTitle || '')}</td>
+          <td class="max-w-[120px] truncate px-3 py-2.5 text-slate-600">${escapeHtml(job.location || '')}</td>
+          <td class="max-w-[120px] truncate px-3 py-2.5 text-xs text-slate-700">${escapeHtml(formatSalaryWithCommas(job.salary))}</td>
+          <td class="max-w-[160px] px-3 py-2.5">
+            ${href ? `<a href="${escapeAttr(href)}" target="_blank" rel="noopener noreferrer" class="text-xs font-medium text-slate-900 underline decoration-slate-300 underline-offset-2 hover:text-slate-700" onclick="event.stopPropagation()">${escapeHtml(shortLink || 'Open')}</a>` : '<span class="text-xs text-slate-400">-</span>'}
+          </td>
+          <td class="p-1.5" onclick="event.stopPropagation()">
+            <select data-field="status" data-job-id="${job.id}" data-status="${escapeAttr(st)}" class="status-sel w-full min-w-[120px] py-2 pl-2.5 pr-2 text-[11px] font-semibold outline-none focus:ring-2 focus:ring-slate-900/15">
+              ${STATUSES.map((opt) => `<option value="${escapeAttr(opt)}" ${st === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
+            </select>
+          </td>
+        </tr>
+      `;
+    }
+
+    function cardHtml(job) {
+      const link = (job.sourceLink || '').trim();
+      const href = linkHref(link);
+      const em = getJobEmail(job);
+      const st = normalizeStatus(job.status);
+      return `
+        <article data-job-id="${job.id}" class="flex h-full min-w-0 cursor-pointer flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm active:bg-slate-50/80">
+          <div class="flex min-w-0 flex-1 flex-col">
+            <div class="min-w-0">
+              <p class="text-xs text-slate-500">${escapeHtml(formatDateLong(parseISODate(job.applicationDate)))}</p>
+              <p class="mt-1 font-semibold leading-snug text-slate-900">${escapeHtml(job.companyName || '')}</p>
+              <p class="mt-0.5 text-sm leading-snug text-slate-600">${escapeHtml(job.jobTitle || '')}</p>
+            </div>
+          </div>
+          <dl class="mt-3 grid grid-cols-[minmax(0,5.25rem)_minmax(0,1fr)] gap-x-2 gap-y-2 border-t border-slate-100 pt-3 text-sm sm:grid-cols-[6rem_minmax(0,1fr)] sm:gap-x-3">
+            <dt class="text-slate-500">Email</dt><dd class="min-w-0 break-words text-slate-800">${escapeHtml(em || '-')}</dd>
+            <dt class="text-slate-500">Location</dt><dd class="min-w-0 break-words text-slate-800">${escapeHtml(job.location || '-')}</dd>
+            <dt class="text-slate-500">Salary</dt><dd class="min-w-0 break-words text-slate-800">${escapeHtml(formatSalaryWithCommas(job.salary) || '-')}</dd>
+            <dt class="text-slate-500">Link</dt><dd class="min-w-0 break-words">${href ? `<a href="${escapeAttr(href)}" class="font-medium text-slate-900 underline" target="_blank" rel="noopener noreferrer">${escapeHtml(link)}</a>` : '-'}</dd>
+            <dt class="text-slate-500">Type</dt><dd class="min-w-0 break-words text-slate-800">${escapeHtml(job.jobType || '-')}</dd>
+            <dt class="text-slate-500">Found</dt><dd class="min-w-0 break-words text-slate-800">${escapeHtml(job.jobFound || '-')}</dd>
+          </dl>
+          <div class="mt-3 shrink-0" onclick="event.stopPropagation()">
+            <label class="mb-1 block text-xs font-medium text-slate-500">Status</label>
+            <select data-field="status" data-job-id="${job.id}" data-status="${escapeAttr(st)}" class="status-sel min-h-[48px] w-full max-w-full px-3 text-sm font-semibold">
+              ${STATUSES.map((opt) => `<option value="${escapeAttr(opt)}" ${st === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
+            </select>
+          </div>
+          <button type="button" data-open-job="${job.id}" class="mt-3 flex min-h-[48px] w-full shrink-0 items-center justify-center rounded-xl border border-slate-200 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50 md:rounded-lg md:py-2">Edit details</button>
+        </article>
+      `;
+    }
+
+    function openJobModal(job) {
+      closeMobileSidebar();
+      const isNew = !job;
+      const stModal = getState();
+      const profileAppEmail = stModal && stModal.profile ? getProfileApplicationEmail(stModal.profile) : '';
+      const draft = isNew
+        ? {
+            id: uid(),
+            companyName: '',
+            applicationEmail: profileAppEmail,
+            jobTitle: '',
+            salary: '',
+            location: '',
+            jobType: 'On-Site',
+            applicationDate: new Date().toISOString(),
+            status: 'Applied',
+            sourceLink: '',
+            jobFound: '',
+          }
+        : {
+            ...job,
+            applicationEmail: getJobEmail(job),
+            status: normalizeStatus(job.status),
+            location: strField(job.location),
+            salary: strField(job.salary),
+          };
+
+      const backdrop = document.getElementById('backdrop');
+      const panel = document.getElementById('modalPanel');
+      const body = document.getElementById('modalBody');
+
+      body.innerHTML = `
+        <form id="jobForm" class="pointer-events-auto space-y-5 text-sm md:space-y-4">
+          <div class="flex justify-center pb-1 md:hidden" aria-hidden="true">
+            <span class="block h-1.5 w-11 shrink-0 rounded-full bg-slate-200"></span>
+          </div>
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-slate-700">Company name</label>
+            <input name="companyName" value="${escapeAttr(draft.companyName)}" required class="min-h-[48px] w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-900/10" />
+          </div>
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-slate-700">Email</label>
+            <input name="applicationEmail" type="email" readonly tabindex="-1" value="${escapeAttr(profileAppEmail)}" placeholder="Set in Account sidebar" class="min-h-[48px] w-full cursor-default rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-base outline-none ${profileAppEmail ? 'text-slate-800' : 'text-slate-400'}" />
+            <p class="mt-1.5 text-xs text-slate-500">Edit this address under Account → Email in the sidebar.</p>
+          </div>
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-slate-700">Job title</label>
+            <input name="jobTitle" value="${escapeAttr(draft.jobTitle)}" required class="min-h-[48px] w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-900/10" />
+          </div>
+          <label class="block">
+            <span class="mb-1.5 block text-sm font-medium text-slate-700">Salary</span>
+            <input id="inpJobSalary" name="salaryAmount" type="text" inputmode="numeric" value="${escapeAttr(formatSalaryWithCommas(draft.salary))}" class="min-h-[48px] w-full touch-manipulation rounded-lg border border-slate-200 bg-white px-4 py-3 text-base outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-900/10" />
+          </label>
+          <label class="block">
+            <span class="mb-1.5 block text-sm font-medium text-slate-700">Location</span>
+            <input id="inpJobLocation" name="workLocation" type="text" value="${escapeAttr(strField(draft.location))}" class="min-h-[48px] w-full touch-manipulation rounded-lg border border-slate-200 bg-white px-4 py-3 text-base outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-900/10" />
+          </label>
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div>
+              <label class="mb-1.5 block text-sm font-medium text-slate-700">Job type</label>
+              <select name="jobType" class="min-h-[48px] w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-900/10">
+                ${JOB_TYPES.map((t) => `<option value="${t}" ${draft.jobType === t ? 'selected' : ''}>${t}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="mb-1.5 block text-sm font-medium text-slate-700">Application date</label>
+              <input name="applicationDate" type="text" readonly class="min-h-[48px] w-full cursor-default rounded-lg border border-slate-100 bg-slate-50 px-4 py-3 text-base text-slate-600" value="${escapeAttr(formatDateLong(parseISODate(draft.applicationDate)))}" />
+            </div>
+          </div>
+          ${isNew ? '' : `
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-slate-700">Status</label>
+            <select name="jobStatus" data-modal-status class="status-sel min-h-[48px] w-full px-4 py-3 text-base font-semibold outline-none focus:ring-2 focus:ring-slate-900/10" data-status="${escapeAttr(draft.status)}">
+              ${STATUSES.map((opt) => `<option value="${escapeAttr(opt)}" ${draft.status === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`).join('')}
+            </select>
+          </div>
+          `}
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-slate-700">Source link</label>
+            <input name="sourceLink" type="text" value="${escapeAttr(draft.sourceLink)}" class="min-h-[48px] w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-900/10" placeholder="https://" />
+          </div>
+          <div>
+            <label class="mb-1.5 block text-sm font-medium text-slate-700">Job apply found</label>
+            <input name="jobFound" value="${escapeAttr(draft.jobFound)}" class="min-h-[48px] w-full rounded-lg border border-slate-200 bg-white px-4 py-3 text-base outline-none focus:border-slate-400 focus:ring-2 focus:ring-slate-900/10" placeholder="LinkedIn, JobStreet, etc." />
+          </div>
+          <div class="mt-1 flex flex-col gap-2 border-t border-slate-100 pt-4 md:mt-0 md:flex-row md:flex-wrap md:border-0 md:pt-2">
+            ${isNew ? '' : '<button type="button" id="btnDeleteJob" class="min-h-[48px] rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800 md:order-first md:rounded-lg">Remove</button>'}
+            <button type="button" id="btnCloseModal" class="min-h-[48px] flex-1 rounded-xl border border-slate-200 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 md:rounded-lg md:py-3">Close</button>
+            <button type="submit" id="btnJobSubmit" class="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-slate-900 py-3 text-sm font-semibold text-white hover:bg-slate-800 disabled:cursor-wait disabled:opacity-90 md:rounded-lg"><span id="btnJobSubmitInner" class="inline-flex items-center justify-center gap-2">${isNew ? 'Save' : 'Update'}</span></button>
+          </div>
+        </form>
+      `;
+
+      // Re-enable numeric-only behavior for salary input so desktop typing is allowed but non-digits are prevented.
+      wireSalaryAmountInput(document.getElementById('inpJobSalary'));
+
+      // Ensure salary and location inputs are focusable and not blocked by delegated handlers.
+      (function unblockModalInputs(){
+        const selIds = ['inpJobSalary', 'inpJobLocation'];
+        for (const id of selIds) {
+          const el = document.getElementById(id);
+          if (!el) continue;
+          try {
+            el.removeAttribute('disabled');
+            el.removeAttribute('aria-disabled');
+            el.tabIndex = 0;
+          } catch (_) {}
+          // Stop propagation on pointer/touch/click so global click handlers don't steal focus.
+          const stop = (ev) => { try { ev.stopPropagation(); } catch (_) {} };
+          el.addEventListener('pointerdown', stop, { passive: true });
+          el.addEventListener('touchstart', stop, { passive: true });
+          el.addEventListener('click', stop, { passive: true });
+          el.addEventListener('focus', (e) => { e.stopPropagation && e.stopPropagation(); }, true);
+        }
+      })();
+
+      // No extra propagation stopping — rely on numeric input wiring above.
+
+      const statusSel = body.querySelector('[data-modal-status]');
+      if (statusSel) {
+        const sync = () => { statusSel.dataset.status = statusSel.value; };
+        statusSel.addEventListener('change', sync);
+        sync();
+      }
+
+      let jobSubmitBusy = false;
+      const saveBusyLabel = isNew ? 'Saving…' : 'Updating…';
+      function setJobFormBusy(busy) {
+        jobSubmitBusy = !!busy;
+        const form = document.getElementById('jobForm');
+        if (!form) return;
+        form.setAttribute('aria-busy', jobSubmitBusy ? 'true' : 'false');
+        const inner = document.getElementById('btnJobSubmitInner');
+        if (inner) {
+          if (jobSubmitBusy) {
+            inner.innerHTML = `${JOB_SAVE_SPINNER}<span>${saveBusyLabel}</span>`;
+          } else {
+            inner.textContent = isNew ? 'Save' : 'Update';
+          }
+        }
+        for (const el of form.querySelectorAll('input, select, textarea, button')) {
+          el.disabled = jobSubmitBusy;
+        }
+      }
+
+      function onEsc(ev) {
+        if (ev.key === 'Escape' && !jobSubmitBusy) closeModal();
+      }
+      document.addEventListener('keydown', onEsc);
+
+      function closeModal() {
+        document.removeEventListener('keydown', onEsc);
+        const modalEl = document.getElementById('modal');
+        backdrop.classList.add('opacity-0');
+        panel.classList.add('translate-y-full', 'opacity-0', 'md:translate-y-3');
+        setTimeout(() => {
+          backdrop.classList.add('hidden');
+          modalEl.style.display = 'none';
+        }, 200);
+      }
+
+      backdrop.classList.remove('hidden');
+      document.getElementById('modal').style.display = 'flex';
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('translate-y-full', 'opacity-0', 'md:translate-y-3');
+      });
+
+      backdrop.onclick = () => {
+        if (!jobSubmitBusy) closeModal();
+      };
+      document.getElementById('btnCloseModal').onclick = closeModal;
+
+      if (!isNew) {
+        document.getElementById('btnDeleteJob').onclick = () => {
+          if (jobSubmitBusy) return;
+          if (!confirm('Remove this application?')) return;
+          const st = getState();
+          st.jobs = st.jobs.filter((j) => j.id !== draft.id);
+          saveState(st);
+          closeModal();
+          render();
+        };
+      }
+
+      document.getElementById('jobForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (jobSubmitBusy) return;
+        const st = getState();
+        const fd = new FormData(e.target);
+        const salEl = document.getElementById('inpJobSalary');
+        const locEl = document.getElementById('inpJobLocation');
+        const updated = {
+          id: draft.id,
+          companyName: (fd.get('companyName') || '').trim(),
+          applicationEmail: (fd.get('applicationEmail') || '').trim() || getProfileApplicationEmail(st.profile),
+          jobTitle: (fd.get('jobTitle') || '').trim(),
+          salary: normalizeSalaryForSave(salEl ? salEl.value : (fd.get('salaryAmount') || '')),
+          location: (locEl ? locEl.value : (fd.get('workLocation') || '')).trim(),
+          jobType: fd.get('jobType') || 'On-Site',
+          applicationDate: isNew ? new Date().toISOString() : draft.applicationDate,
+          status: isNew ? 'Applied' : normalizeStatus(fd.get('jobStatus') || draft.status),
+          sourceLink: (fd.get('sourceLink') || '').trim(),
+          jobFound: (fd.get('jobFound') || '').trim(),
+        };
+        setJobFormBusy(true);
+        const t0 = performance.now();
+        if (isNew) st.jobs.unshift(updated);
+        else {
+          const ix = st.jobs.findIndex((j) => j.id === updated.id);
+          if (ix >= 0) st.jobs[ix] = updated;
+        }
+        saveState(st);
+        const minMs = 400;
+        const elapsed = performance.now() - t0;
+        if (elapsed < minMs) await new Promise((r) => setTimeout(r, minMs - elapsed));
+        closeModal();
+        render();
+      });
+    }
+
+    app.addEventListener('change', (e) => {
+      const sel = e.target.closest('select[data-field="status"]');
+      if (!sel || !app.contains(sel)) return;
+      const s = getState();
+      const job = s.jobs.find((j) => j.id === sel.dataset.jobId);
+      if (!job) return;
+      job.status = sel.value;
+      sel.dataset.status = sel.value;
+      saveState(s);
+    });
+
+    app.addEventListener('click', (e) => {
+      if (e.target.closest('#btnMobileMenu')) {
+        openMobileSidebar();
+        return;
+      }
+      if (e.target.closest('#btnNewJob')) {
+        openJobModal(null);
+        return;
+      }
+      const openBtn = e.target.closest('[data-open-job]');
+      if (openBtn && app.contains(openBtn)) {
+        const id = openBtn.dataset.openJob;
+        const s = getState();
+        const job = s.jobs.find((j) => j.id === id);
+        if (job) openJobModal(job);
+        return;
+      }
+      const row = e.target.closest('tr[data-job-id]');
+      if (row && !e.target.closest('a,select,button')) {
+        const s = getState();
+        const job = s.jobs.find((j) => j.id === row.dataset.jobId);
+        if (job) openJobModal(job);
+        return;
+      }
+      const card = e.target.closest('article[data-job-id]');
+      if (card && !e.target.closest('a,select,button')) {
+        const s = getState();
+        const job = s.jobs.find((j) => j.id === card.dataset.jobId);
+        if (job) openJobModal(job);
+      }
+    });
+
+    wireSidebar();
+    wireProfileModals();
+    render();
+    document.getElementById('sidebar').classList.add('-translate-x-full', 'md:translate-x-0');
+    applySidebarState();
+    window.addEventListener('resize', applySidebarState);
+
+    // --------- PWA helpers: storage meta migration, online/offline banners, install prompt ---------
+    (function pwaEnhancements(){
+      // Non-destructive metadata migration for future sync
+      try {
+        const raw = localStorage.getItem(STORAGE_V2);
+        const store = raw ? JSON.parse(raw) : { accounts: {} };
+        if (!store._meta) {
+          store._meta = { syncQueue: [], pendingChanges: [], lastSynced: null };
+          localStorage.setItem(STORAGE_V2, JSON.stringify(store));
+        }
+      } catch (e) { /* ignore */ }
+
+      // Create simple banners and install button (keeps Tailwind look)
+      const banner = document.createElement('div');
+      banner.id = 'jh-network-banner';
+      banner.className = 'fixed left-1/2 top-4 z-60 -translate-x-1/2 rounded-md px-4 py-2 text-sm font-medium transition-opacity opacity-0 pointer-events-none';
+      document.body.appendChild(banner);
+
+      function showBanner(text, colorClasses = 'bg-yellow-50 text-yellow-800 border border-yellow-200'){
+        banner.textContent = text;
+        banner.className = 'fixed left-1/2 top-4 z-60 -translate-x-1/2 rounded-md px-4 py-2 text-sm font-medium transition-opacity ' + colorClasses;
+        banner.style.opacity = '1';
+        banner.style.pointerEvents = 'auto';
+        setTimeout(() => { banner.style.opacity = '0'; banner.style.pointerEvents = 'none'; }, 4000);
+      }
+
+      window.addEventListener('offline', () => showBanner('Offline — some features may be limited', 'bg-red-50 text-red-800 border border-red-200'));
+      window.addEventListener('online', () => showBanner('Back online', 'bg-emerald-50 text-emerald-800 border border-emerald-200'));
+
+      // beforeinstallprompt handling
+      let deferredPrompt = null;
+      const installBtn = document.createElement('button');
+      installBtn.id = 'jh-install-btn';
+      installBtn.className = 'fixed right-4 bottom-4 z-60 hidden rounded-full bg-slate-900 px-4 py-2 text-sm text-white shadow';
+      installBtn.textContent = 'Install App';
+      installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice.catch(() => null);
+        deferredPrompt = null;
+        installBtn.classList.add('hidden');
+      });
+      document.body.appendChild(installBtn);
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.classList.remove('hidden');
+      });
+
+      // Register service worker (try relative then root)
+      try {
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./service-worker.js').catch(() => {
+            try { navigator.serviceWorker.register('/service-worker.js'); } catch (_) { /*ignore*/ }
+          });
+        }
+      } catch (e) { /* ignore */ }
+    })();
+  </script>
+</body>
+</html>
